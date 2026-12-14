@@ -61,5 +61,7 @@
     "setupFiles": [
       "<rootDir>/jest.setup.js"
     ]
-  }
+  },
+  "license": "MIT",
+  "author": "Daril Arale"
 }
