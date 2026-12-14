@@ -18,7 +18,11 @@ export default function TabsLayout() {
       <Tabs.Screen name="library" options={{ title: 'Bibliothèque', tabBarIcon: icon('library-outline') }} />
       <Tabs.Screen
         name="downloads"
-        options={{ title: 'Téléchargements', tabBarIcon: icon('download-outline') }}
+        options={{
+          title: 'Téléchargements',
+          tabBarLabel: 'Hors ligne',
+          tabBarIcon: icon('download-outline'),
+        }}
       />
       <Tabs.Screen name="settings" options={{ title: 'Paramètres', tabBarIcon: icon('settings-outline') }} />
     </Tabs>
