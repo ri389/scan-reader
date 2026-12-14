@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 
 import type { Chapter } from '@/api/mangadex';
+import { chapterProgressLabel, type ProgressLike } from '@/features/library/logic';
 import { radius, spacing, usePalette } from '@/theme';
 
 import { formatChapterLabel, formatGroups } from '../chapters';
@@ -12,35 +13,44 @@ import { languageBadge } from '../labels';
 interface Props {
   chapter: Chapter;
   onPress?: (chapter: Chapter) => void;
+  onLongPress?: (chapter: Chapter) => void;
+  progress?: ProgressLike;
 }
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export const ChapterRow = memo(function ChapterRow({ chapter, onPress }: Props) {
+export const ChapterRow = memo(function ChapterRow({ chapter, onPress, onLongPress, progress }: Props) {
   const palette = usePalette();
   const label = formatChapterLabel(chapter);
   const groups = formatGroups(chapter);
+  const read = progress?.completed ?? false;
+  const status = chapterProgressLabel(progress);
 
   return (
     <Pressable
       onPress={onPress ? () => onPress(chapter) : undefined}
+      onLongPress={onLongPress ? () => onLongPress(chapter) : undefined}
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${groups}`}
+      accessibilityLabel={`${label}, ${groups}${status ? `, ${status}` : ''}`}
+      accessibilityHint={onLongPress ? 'Appui long pour marquer comme lu ou non lu' : undefined}
       style={({ pressed }) => [
         styles.row,
         { borderBottomColor: palette.border },
         pressed && { backgroundColor: palette.surfaceAlt },
       ]}
     >
-      <View style={styles.main}>
+      <View style={[styles.main, read && styles.read]}>
         <Text numberOfLines={1} style={[styles.title, { color: palette.text }]}>
           {label}
         </Text>
         <Text numberOfLines={1} style={[styles.meta, { color: palette.textMuted }]}>
           {groups} · Source : MangaDex
         </Text>
+        {status && !read ? (
+          <Text style={[styles.status, { color: palette.primary }]}>{status}</Text>
+        ) : null}
       </View>
-      <View style={styles.side}>
+      <View style={[styles.side, read && styles.read]}>
         <Text style={[styles.badge, { color: palette.text, backgroundColor: palette.surfaceAlt }]}>
           {languageBadge(chapter.language)}
         </Text>
@@ -65,6 +75,8 @@ const styles = StyleSheet.create({
   side: { alignItems: 'flex-end', gap: 4 },
   title: { fontSize: 15, fontWeight: '600' },
   meta: { fontSize: 12 },
+  status: { fontSize: 12, fontWeight: '600' },
+  read: { opacity: 0.45 },
   badge: {
     fontSize: 11,
     fontWeight: '700',

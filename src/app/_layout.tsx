@@ -6,6 +6,7 @@ import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { migrateLegacyPositions } from '@/features/library/legacy';
 import { UpdateBanner } from '@/features/updates/components/UpdateBanner';
 import { queryClient } from '@/lib/queryClient';
 import { palettes, useColorMode } from '@/theme';
@@ -29,6 +30,10 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
+
+  useEffect(() => {
+    void migrateLegacyPositions().catch(() => undefined);
+  }, []);
 
   const theme = useMemo(() => {
     const base = mode === 'dark' ? DarkTheme : DefaultTheme;

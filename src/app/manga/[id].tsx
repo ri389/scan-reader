@@ -1,14 +1,22 @@
 import { FlashList } from '@shopify/flash-list';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useMemo } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
 
-import type { Chapter } from '@/api/mangadex';
+import { type Chapter, coverUrl } from '@/api/mangadex';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StateViews';
 import { ChapterRow } from '@/features/catalog/components/ChapterRow';
 import { MangaHeader } from '@/features/catalog/components/MangaHeader';
+import { formatChapterLabel } from '@/features/catalog/chapters';
 import { useChapterList, useManga } from '@/features/catalog/hooks';
-import { useReadingPositions } from '@/features/reader/positionStore';
+import { useIsFollowed, useMangaProgress } from '@/features/library/hooks';
+import { chaptersBefore } from '@/features/library/logic';
+import {
+  followManga,
+  markSeriesSeen,
+  setChaptersRead,
+  unfollowManga,
+} from '@/features/library/repository';
 import { pickResumeChapter } from '@/features/reader/resume';
 import { spacing } from '@/theme';
 
@@ -16,12 +24,57 @@ export default function MangaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const manga = useManga(id);
   const feed = useChapterList(id);
-  const positions = useReadingPositions((s) => s.positions);
-  const resume = useMemo(() => pickResumeChapter(feed.chapters, positions), [feed.chapters, positions]);
+  const progress = useMangaProgress(id);
+  const isFollowed = useIsFollowed(id);
+  const chapters = feed.chapters;
+  const resume = useMemo(() => pickResumeChapter(chapters, progress), [chapters, progress]);
+
+  const mangaData = manga.data;
+  const cover = mangaData?.coverFileName ? coverUrl(mangaData.id, mangaData.coverFileName) : null;
+
+  // Opening a followed series refreshes its entry and clears the "new chapters" badge.
+  useEffect(() => {
+    if (isFollowed && mangaData && feed.isSuccess) markSeriesSeen(mangaData, cover, chapters);
+  }, [isFollowed, mangaData, cover, chapters, feed.isSuccess]);
 
   const openChapter = useCallback((chapter: Chapter) => {
     router.push({ pathname: '/reader/[chapterId]', params: { chapterId: chapter.id } });
   }, []);
+
+  const toggleFollow = useCallback(() => {
+    if (!mangaData) return;
+    if (!isFollowed) {
+      followManga(mangaData, cover, chapters);
+      return;
+    }
+    Alert.alert('Ne plus suivre ?', `« ${mangaData.title} » sera retiré de la bibliothèque.`, [
+      { text: 'Annuler', style: 'cancel' },
+      { text: 'Retirer', style: 'destructive', onPress: () => unfollowManga(mangaData.id) },
+    ]);
+  }, [mangaData, isFollowed, cover, chapters]);
+
+  const chapterActions = useCallback(
+    (chapter: Chapter) => {
+      const read = progress[chapter.id]?.completed ?? false;
+      const previous = chaptersBefore(chapters, chapter);
+      Alert.alert(formatChapterLabel(chapter), undefined, [
+        { text: 'Annuler', style: 'cancel' },
+        ...(previous.length > 0
+          ? [
+              {
+                text: 'Marquer les précédents comme lus',
+                onPress: () => setChaptersRead(previous, true),
+              },
+            ]
+          : []),
+        {
+          text: read ? 'Marquer comme non lu' : 'Marquer comme lu',
+          onPress: () => setChaptersRead([chapter], !read),
+        },
+      ]);
+    },
+    [chapters, progress],
+  );
 
   if (manga.isPending) return <LoadingView />;
   if (manga.isError) return <ErrorView error={manga.error} onRetry={manga.refetch} />;
@@ -30,16 +83,26 @@ export default function MangaScreen() {
     <View style={styles.flex}>
       <Stack.Screen options={{ title: manga.data.title }} />
       <FlashList
-        data={feed.chapters}
+        data={chapters}
+        extraData={progress}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <ChapterRow chapter={item} onPress={openChapter} />}
+        renderItem={({ item }) => (
+          <ChapterRow
+            chapter={item}
+            progress={progress[item.id]}
+            onPress={openChapter}
+            onLongPress={chapterActions}
+          />
+        )}
         ListHeaderComponent={
           <MangaHeader
             manga={manga.data}
-            chapterCount={feed.chapters.length}
+            chapterCount={chapters.length}
             resumeChapter={resume?.chapter}
             resumeLabel={resume?.label}
             onResume={openChapter}
+            isFollowed={isFollowed}
+            onToggleFollow={toggleFollow}
           />
         }
         ListEmptyComponent={

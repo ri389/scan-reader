@@ -1,6 +1,6 @@
 import type { Chapter } from '@/api/mangadex';
 
-import type { ReadingPosition } from './positionStore';
+import type { ProgressMap } from '@/features/library/logic';
 
 export interface ResumeTarget {
   chapter: Chapter;
@@ -14,7 +14,7 @@ export interface ResumeTarget {
  */
 export function pickResumeChapter(
   chapters: Chapter[],
-  positions: Record<string, ReadingPosition>,
+  positions: ProgressMap,
 ): ResumeTarget | undefined {
   const first = chapters[0];
   if (!first) return undefined;

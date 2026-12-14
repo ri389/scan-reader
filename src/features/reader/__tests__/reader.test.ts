@@ -1,4 +1,5 @@
 import type { Chapter } from '@/api/mangadex';
+import type { ProgressLike } from '@/features/library/logic';
 
 import {
   listIndexToPage,
@@ -7,7 +8,6 @@ import {
   resumePage,
   tapZone,
 } from '../pagination';
-import { prunePositions, type ReadingPosition } from '../positionStore';
 import { pickResumeChapter } from '../resume';
 
 const chapter = (id: string): Chapter => ({
@@ -23,8 +23,7 @@ const chapter = (id: string): Chapter => ({
   externalUrl: null,
 });
 
-const position = (updatedAt: number, completed = false, page = 3): ReadingPosition => ({
-  mangaId: 'm',
+const position = (updatedAt: number, completed = false, page = 3): ProgressLike => ({
   page,
   pageCount: 10,
   completed,
@@ -106,9 +105,3 @@ describe('pickResumeChapter', () => {
   });
 });
 
-describe('prunePositions', () => {
-  it('keeps the most recent entries', () => {
-    const pruned = prunePositions({ a: position(1), b: position(3), c: position(2) }, 2);
-    expect(Object.keys(pruned).sort()).toEqual(['b', 'c']);
-  });
-});

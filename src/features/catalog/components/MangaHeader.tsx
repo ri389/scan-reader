@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -19,9 +20,19 @@ interface Props {
   resumeChapter?: Chapter;
   resumeLabel?: string;
   onResume?: (chapter: Chapter) => void;
+  isFollowed?: boolean;
+  onToggleFollow?: () => void;
 }
 
-export function MangaHeader({ manga, chapterCount, resumeChapter, resumeLabel, onResume }: Props) {
+export function MangaHeader({
+  manga,
+  chapterCount,
+  resumeChapter,
+  resumeLabel,
+  onResume,
+  isFollowed = false,
+  onToggleFollow,
+}: Props) {
   const palette = usePalette();
   const [expanded, setExpanded] = useState(false);
   const people = [...new Set([...manga.authors, ...manga.artists])].join(', ');
@@ -44,20 +55,43 @@ export function MangaHeader({ manga, chapterCount, resumeChapter, resumeLabel, o
         </View>
       </View>
 
-      {resumeChapter && onResume && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => onResume(resumeChapter)}
-          style={({ pressed }) => [
-            styles.resume,
-            { backgroundColor: palette.primary, opacity: pressed ? 0.8 : 1 },
-          ]}
-        >
-          <Text style={[styles.resumeText, { color: palette.onPrimary }]}>
-            {resumeLabel ?? 'Commencer la lecture'} · {formatChapterLabel({ ...resumeChapter, title: null })}
-          </Text>
-        </Pressable>
-      )}
+      <View style={styles.actions}>
+        {resumeChapter && onResume && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => onResume(resumeChapter)}
+            style={({ pressed }) => [
+              styles.resume,
+              { backgroundColor: palette.primary, opacity: pressed ? 0.8 : 1 },
+            ]}
+          >
+            <Text numberOfLines={1} style={[styles.resumeText, { color: palette.onPrimary }]}>
+              {resumeLabel ?? 'Commencer la lecture'} · {formatChapterLabel({ ...resumeChapter, title: null })}
+            </Text>
+          </Pressable>
+        )}
+        {onToggleFollow && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: isFollowed }}
+            accessibilityLabel={isFollowed ? 'Ne plus suivre' : 'Suivre'}
+            onPress={onToggleFollow}
+            style={({ pressed }) => [
+              styles.follow,
+              {
+                borderColor: palette.primary,
+                backgroundColor: isFollowed ? palette.surfaceAlt : 'transparent',
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}
+          >
+            <Ionicons name={isFollowed ? 'bookmark' : 'bookmark-outline'} size={18} color={palette.primary} />
+            <Text style={[styles.followText, { color: palette.primary }]}>
+              {isFollowed ? 'Suivi' : 'Suivre'}
+            </Text>
+          </Pressable>
+        )}
+      </View>
 
       {manga.description ? (
         <Pressable onPress={() => setExpanded((v) => !v)} accessibilityRole="button">
@@ -95,7 +129,24 @@ const styles = StyleSheet.create({
   info: { flex: 1, gap: spacing.xs },
   title: { fontSize: 20, fontWeight: '700' },
   muted: { fontSize: 13 },
-  resume: { borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center' },
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  resume: {
+    flex: 1,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    alignItems: 'center',
+  },
+  follow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    minHeight: 44,
+  },
+  followText: { fontSize: 14, fontWeight: '700' },
   resumeText: { fontSize: 15, fontWeight: '700' },
   description: { fontSize: 14, lineHeight: 20 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

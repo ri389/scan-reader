@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { ImageQuality } from '@/api/mangadex';
+import type { LibrarySort } from '@/features/library/logic';
 
 export type PreferredLanguage = 'fr' | 'en';
 export type ReadingMode = 'paged' | 'vertical';
@@ -15,6 +16,7 @@ export interface Settings {
   readingDirection: ReadingDirection;
   imageQuality: ImageQuality;
   theme: ThemePreference;
+  librarySort: LibrarySort;
 }
 
 interface SettingsState extends Settings {
@@ -28,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   readingDirection: 'rtl',
   imageQuality: 'data',
   theme: 'system',
+  librarySort: 'recent',
 };
 
 export const useSettings = create<SettingsState>()(
