@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ABOUT_SECTIONS, DEVELOPER_NAME } from '@/features/about/content';
+import { UpdateCard } from '@/features/updates/components/UpdateCard';
 import { radius, spacing, usePalette } from '@/theme';
 
 export default function AboutScreen() {
@@ -16,6 +17,8 @@ export default function AboutScreen() {
           Version {version} · par {DEVELOPER_NAME}
         </Text>
       </View>
+
+      <UpdateCard />
 
       {ABOUT_SECTIONS.map((section) => (
         <View

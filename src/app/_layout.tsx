@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { UpdateBanner } from '@/features/updates/components/UpdateBanner';
 import { queryClient } from '@/lib/queryClient';
 import { palettes, useColorMode } from '@/theme';
 
@@ -40,6 +41,7 @@ export default function RootLayout() {
               options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
             />
           </Stack>
+          <UpdateBanner />
         </ThemeProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>

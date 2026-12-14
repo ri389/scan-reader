@@ -33,6 +33,23 @@
     "scheme": "scanreader",
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "ri389",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c0e914d4-5290-46b3-a248-91b2f556b3b5",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c0e914d4-5290-46b3-a248-91b2f556b3b5"
+      }
     }
   }
 }
