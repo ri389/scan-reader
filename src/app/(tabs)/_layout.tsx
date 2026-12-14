@@ -1,0 +1,26 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Tabs } from 'expo-router/tabs';
+import type { ComponentProps } from 'react';
+
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+function icon(name: IconName) {
+  return function TabIcon({ color, size }: { color: unknown; size: number }) {
+    return <Ionicons name={name} color={color as string} size={size} />;
+  };
+}
+
+export default function TabsLayout() {
+  return (
+    <Tabs>
+      <Tabs.Screen name="index" options={{ title: 'Accueil', tabBarIcon: icon('home-outline') }} />
+      <Tabs.Screen name="search" options={{ title: 'Recherche', tabBarIcon: icon('search-outline') }} />
+      <Tabs.Screen name="library" options={{ title: 'Bibliothèque', tabBarIcon: icon('library-outline') }} />
+      <Tabs.Screen
+        name="downloads"
+        options={{ title: 'Téléchargements', tabBarIcon: icon('download-outline') }}
+      />
+      <Tabs.Screen name="settings" options={{ title: 'Paramètres', tabBarIcon: icon('settings-outline') }} />
+    </Tabs>
+  );
+}
