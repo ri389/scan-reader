@@ -2,6 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/tabs';
 import type { ComponentProps } from 'react';
 
+import { AppHeaderTitle } from '@/components/AppLogo';
+
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 function icon(name: IconName) {
@@ -12,7 +14,13 @@ function icon(name: IconName) {
 
 export default function TabsLayout() {
   return (
-    <Tabs>
+    <Tabs
+      screenOptions={{
+        headerTitle: AppHeaderTitle,
+        headerTitleAlign: 'left',
+        headerShadowVisible: false,
+      }}
+    >
       <Tabs.Screen name="index" options={{ title: 'Accueil', tabBarIcon: icon('home-outline') }} />
       <Tabs.Screen name="search" options={{ title: 'Recherche', tabBarIcon: icon('search-outline') }} />
       <Tabs.Screen name="library" options={{ title: 'Bibliothèque', tabBarIcon: icon('library-outline') }} />

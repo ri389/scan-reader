@@ -1,6 +1,8 @@
 import { Image, type ImageLoadEventData } from 'expo-image';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 interface Props {
   uri: string;

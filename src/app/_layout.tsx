@@ -1,21 +1,41 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { UpdateBanner } from '@/features/updates/components/UpdateBanner';
 import { queryClient } from '@/lib/queryClient';
 import { palettes, useColorMode } from '@/theme';
+import { fontFamilies } from '@/theme/fonts';
+import { FONT_FILES } from '@/theme/fontFiles';
+
+void SplashScreen.preventAutoHideAsync();
+
+const navigationFonts = {
+  regular: { fontFamily: fontFamilies.regular, fontWeight: 'normal' },
+  medium: { fontFamily: fontFamilies.medium, fontWeight: 'normal' },
+  bold: { fontFamily: fontFamilies.bold, fontWeight: 'normal' },
+  heavy: { fontFamily: fontFamilies.extrabold, fontWeight: 'normal' },
+} as const;
 
 export default function RootLayout() {
   const mode = useColorMode();
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  const ready = fontsLoaded || fontError !== null;
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
   const theme = useMemo(() => {
     const base = mode === 'dark' ? DarkTheme : DefaultTheme;
     const palette = palettes[mode];
     return {
       ...base,
+      fonts: navigationFonts,
       colors: {
         ...base.colors,
         primary: palette.primary,
@@ -26,6 +46,8 @@ export default function RootLayout() {
       },
     };
   }, [mode]);
+
+  if (!ready) return null;
 
   return (
     <GestureHandlerRootView style={styles.root}>

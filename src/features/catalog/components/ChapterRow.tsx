@@ -1,5 +1,7 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import type { Chapter } from '@/api/mangadex';
 import { radius, spacing, usePalette } from '@/theme';

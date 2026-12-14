@@ -1,4 +1,6 @@
-import { StyleSheet, Text, type TextStyle, type StyleProp } from 'react-native';
+import { StyleSheet, type TextStyle, type StyleProp } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { usePalette } from '@/theme';
 

@@ -1,5 +1,7 @@
 import Constants from 'expo-constants';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { ABOUT_SECTIONS, DEVELOPER_NAME } from '@/features/about/content';
 import { UpdateCard } from '@/features/updates/components/UpdateCard';

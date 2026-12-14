@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import type { Manga } from '@/api/mangadex';
 import { spacing, usePalette } from '@/theme';

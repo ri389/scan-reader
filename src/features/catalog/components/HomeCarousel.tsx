@@ -1,5 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/Text';
 
 import { MangaCard } from '@/components/MangaCard';
 import { ErrorView, LoadingView } from '@/components/StateViews';

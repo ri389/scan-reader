@@ -1,6 +1,8 @@
 import { FlashList } from '@shopify/flash-list';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+
+import { Text, TextInput } from '@/components/Text';
 
 import { MangaCard } from '@/components/MangaCard';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StateViews';
