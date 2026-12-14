@@ -34,6 +34,7 @@ export default function RootLayout() {
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="manga/[id]" options={{ title: '', headerBackTitle: 'Retour' }} />
+            <Stack.Screen name="about" options={{ title: 'À propos', headerBackTitle: 'Retour' }} />
             <Stack.Screen
               name="reader/[chapterId]"
               options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: '#000' } }}
