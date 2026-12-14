@@ -1,6 +1,9 @@
-import { EmptyView } from '@/components/StateViews';
+import { useLocalSearchParams } from 'expo-router';
 
-/** Online reader: implemented in step 2. */
+import { Reader } from '@/features/reader/components/Reader';
+
 export default function ReaderScreen() {
-  return <EmptyView message="Le lecteur arrive à la prochaine étape." />;
+  const { chapterId } = useLocalSearchParams<{ chapterId: string }>();
+  // Keyed so that moving to another chapter starts a fresh session.
+  return <Reader key={chapterId} chapterId={chapterId} />;
 }

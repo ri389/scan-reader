@@ -56,20 +56,22 @@ export function useMangaSearch(params: Omit<MangaSearchParams, 'offset'>) {
   return { ...query, items, total };
 }
 
-export function useManga(id: string) {
+export function useManga(id: string, options: { enabled?: boolean } = {}) {
   const languages = useLanguageOrder();
   return useQuery({
     queryKey: catalogKeys.manga(id, languages),
     queryFn: ({ signal }) => mangadex.getManga(id, languages, signal),
+    enabled: options.enabled ?? true,
   });
 }
 
 /** All FR + EN chapters; the per-number language choice is done on the client. */
-export function useChapterList(mangaId: string) {
+export function useChapterList(mangaId: string, options: { enabled?: boolean } = {}) {
   const languages = useLanguageOrder();
   const query = useQuery({
     queryKey: catalogKeys.feed(mangaId),
     queryFn: ({ signal }) => mangadex.getMangaFeed(mangaId, ['fr', 'en'], signal),
+    enabled: options.enabled ?? true,
   });
   const chapters = useMemo(
     () => selectChapters(filterChapters(query.data ?? []), languages),

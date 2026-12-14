@@ -1,6 +1,6 @@
 import { FlashList } from '@shopify/flash-list';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { Chapter } from '@/api/mangadex';
@@ -8,12 +8,16 @@ import { EmptyView, ErrorView, LoadingView } from '@/components/StateViews';
 import { ChapterRow } from '@/features/catalog/components/ChapterRow';
 import { MangaHeader } from '@/features/catalog/components/MangaHeader';
 import { useChapterList, useManga } from '@/features/catalog/hooks';
+import { useReadingPositions } from '@/features/reader/positionStore';
+import { pickResumeChapter } from '@/features/reader/resume';
 import { spacing } from '@/theme';
 
 export default function MangaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const manga = useManga(id);
   const feed = useChapterList(id);
+  const positions = useReadingPositions((s) => s.positions);
+  const resume = useMemo(() => pickResumeChapter(feed.chapters, positions), [feed.chapters, positions]);
 
   const openChapter = useCallback((chapter: Chapter) => {
     router.push({ pathname: '/reader/[chapterId]', params: { chapterId: chapter.id } });
@@ -33,7 +37,8 @@ export default function MangaScreen() {
           <MangaHeader
             manga={manga.data}
             chapterCount={feed.chapters.length}
-            resumeChapter={feed.chapters[0]}
+            resumeChapter={resume?.chapter}
+            resumeLabel={resume?.label}
             onResume={openChapter}
           />
         }
