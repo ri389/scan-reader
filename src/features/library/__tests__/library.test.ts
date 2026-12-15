@@ -2,6 +2,7 @@ import type { Chapter } from '@/api/mangadex';
 
 import {
   chapterProgressLabel,
+  formatLastRead,
   chaptersBefore,
   countNewChapters,
   latestChapterTime,
@@ -118,5 +119,19 @@ describe('chapterProgressLabel', () => {
     expect(chapterProgressLabel(undefined)).toBeNull();
     expect(chapterProgressLabel(progress(true))).toBe('Lu');
     expect(chapterProgressLabel(progress(false, 4, 20))).toBe('Page 5/20');
+  });
+});
+
+describe('formatLastRead', () => {
+  const now = new Date(2026, 11, 15, 15, 0).getTime();
+  const at = (day: number, hour = 10) => new Date(2026, 11, day, hour).getTime();
+
+  it('uses calendar days', () => {
+    expect(formatLastRead(null, now)).toBe('Pas encore commencé');
+    expect(formatLastRead(at(15, 1), now)).toBe('Lu aujourd’hui');
+    expect(formatLastRead(at(14, 23), now)).toBe('Lu hier');
+    expect(formatLastRead(at(12), now)).toBe('Lu il y a 3 jours');
+    expect(formatLastRead(at(1), now)).toBe('Lu il y a 2 semaines');
+    expect(formatLastRead(new Date(2026, 5, 1).getTime(), now)).toBe('Lu il y a 6 mois');
   });
 });

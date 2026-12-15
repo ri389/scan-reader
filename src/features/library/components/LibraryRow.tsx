@@ -7,7 +7,7 @@ import { STATUS_LABELS } from '@/features/catalog/labels';
 import { radius, spacing, usePalette } from '@/theme';
 
 import type { LibraryRow as LibraryRowData } from '../hooks';
-import { readingSummary } from '../logic';
+import { formatLastRead, readingSummary } from '../logic';
 
 interface Props {
   entry: LibraryRowData;
@@ -15,14 +15,6 @@ interface Props {
   onLongPress: (entry: LibraryRowData) => void;
 }
 
-const relativeFormat = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
-
-function formatLastRead(time: number | null): string {
-  if (time === null) return 'Pas encore commencé';
-  const days = Math.round((time - Date.now()) / 86_400_000);
-  if (days === 0) return 'Lu aujourd’hui';
-  return `Lu ${relativeFormat.format(days, 'day')}`;
-}
 
 export const LibraryRow = memo(function LibraryRow({ entry, onPress, onLongPress }: Props) {
   const palette = usePalette();

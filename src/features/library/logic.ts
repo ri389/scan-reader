@@ -94,6 +94,28 @@ export function readingSummary(readCount: number, total: number): ReadingSummary
   return { read, total, ratio: total > 0 ? read / total : 0 };
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * "Lu aujourd'hui", "Lu hier", "Lu il y a 3 jours"...
+ * Hand-written: Hermes does not ship Intl.RelativeTimeFormat.
+ */
+export function formatLastRead(time: number | null, now = Date.now()): string {
+  if (time === null) return 'Pas encore commencé';
+  const startOfToday = new Date(now).setHours(0, 0, 0, 0);
+  const days = Math.max(0, Math.ceil((startOfToday - time) / DAY_MS));
+  if (days === 0) return 'Lu aujourd’hui';
+  if (days === 1) return 'Lu hier';
+  if (days < 7) return `Lu il y a ${days} jours`;
+  if (days < 30) {
+    const weeks = Math.floor(days / 7);
+    return `Lu il y a ${weeks} semaine${weeks > 1 ? 's' : ''}`;
+  }
+  if (days < 365) return `Lu il y a ${Math.floor(days / 30)} mois`;
+  const years = Math.floor(days / 365);
+  return `Lu il y a ${years} an${years > 1 ? 's' : ''}`;
+}
+
 /** Short status of a chapter in lists: null when untouched. */
 export function chapterProgressLabel(progress: ProgressLike | undefined): string | null {
   if (!progress) return null;
