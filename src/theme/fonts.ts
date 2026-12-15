@@ -40,5 +40,6 @@ export function withAppFont(style: Readonly<TextStyle> | null | undefined): Text
   const flat = style ?? {};
   if (flat.fontFamily) return flat;
   const { fontWeight, ...rest } = flat;
-  return { ...rest, fontFamily: fontFamilyForWeight(fontWeight) };
+  // Poppins has tall ascenders: without this Android draws text off-centre.
+  return { includeFontPadding: false, ...rest, fontFamily: fontFamilyForWeight(fontWeight) };
 }

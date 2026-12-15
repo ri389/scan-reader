@@ -15,6 +15,7 @@ describe('fontFamilyForWeight', () => {
 describe('withAppFont', () => {
   it('replaces fontWeight by the matching family', () => {
     expect(withAppFont({ fontSize: 14, fontWeight: '700' })).toEqual({
+      includeFontPadding: false,
       fontSize: 14,
       fontFamily: 'Poppins_700Bold',
     });
@@ -25,6 +26,6 @@ describe('withAppFont', () => {
   });
 
   it('handles missing styles', () => {
-    expect(withAppFont(null)).toEqual({ fontFamily: 'Poppins_400Regular' });
+    expect(withAppFont(null)).toEqual({ includeFontPadding: false, fontFamily: 'Poppins_400Regular' });
   });
 });
