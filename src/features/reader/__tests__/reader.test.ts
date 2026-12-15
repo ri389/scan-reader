@@ -100,6 +100,11 @@ describe('pickResumeChapter', () => {
     });
   });
 
+  it('continues after the furthest chapter of a batch marked as read', () => {
+    const result = pickResumeChapter(chapters, { '1': position(7, true), '2': position(7, true) });
+    expect(result?.chapter.id).toBe('3');
+  });
+
   it('returns nothing without chapters', () => {
     expect(pickResumeChapter([], {})).toBeUndefined();
   });

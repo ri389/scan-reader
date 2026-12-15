@@ -23,7 +23,8 @@ export function pickResumeChapter(
   let lastUpdated = -1;
   chapters.forEach((chapter, index) => {
     const position = positions[chapter.id];
-    if (position && position.updatedAt > lastUpdated) {
+    // `>=`: chapters marked together share a timestamp, the furthest one wins.
+    if (position && position.updatedAt >= lastUpdated) {
       lastUpdated = position.updatedAt;
       lastIndex = index;
     }
