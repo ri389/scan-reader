@@ -12,6 +12,12 @@ type ChapterRef = Pick<Chapter, 'id' | 'mangaId' | 'number'>;
 
 export function followManga(manga: Manga, coverUrl: string | null, chapters: readonly Chapter[]) {
   const now = Date.now();
+  // Chapters may have been read before following the series.
+  const lastRead = db
+    .select({ at: sql<number | null>`max(${chapterProgress.updatedAt})` })
+    .from(chapterProgress)
+    .where(eq(chapterProgress.mangaId, manga.id))
+    .get();
   db.insert(library)
     .values({
       mangaId: manga.id,
@@ -21,6 +27,7 @@ export function followManga(manga: Manga, coverUrl: string | null, chapters: rea
       anilistId: manga.anilistId,
       addedAt: now,
       seenAt: now,
+      lastReadAt: lastRead?.at ?? null,
       chapterCount: chapters.length,
       latestChapterAt: latestChapterTime(chapters),
       checkedAt: now,

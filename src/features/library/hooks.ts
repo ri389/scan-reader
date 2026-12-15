@@ -26,17 +26,22 @@ export function useLibrary(sort: LibrarySort) {
       .select({
         mangaId: chapterProgress.mangaId,
         read: sql<number>`sum(${chapterProgress.completed})`,
+        lastRead: sql<number | null>`max(${chapterProgress.updatedAt})`,
       })
       .from(chapterProgress)
       .groupBy(chapterProgress.mangaId),
   );
 
   const rows = useMemo(() => {
-    const readByManga = new Map((counts.data ?? []).map((row) => [row.mangaId, Number(row.read) || 0]));
-    const merged: LibraryRow[] = (entries.data ?? []).map((entry) => ({
-      ...entry,
-      readCount: readingSummary(readByManga.get(entry.mangaId) ?? 0, entry.chapterCount).read,
-    }));
+    const stats = new Map((counts.data ?? []).map((row) => [row.mangaId, row]));
+    const merged: LibraryRow[] = (entries.data ?? []).map((entry) => {
+      const stat = stats.get(entry.mangaId);
+      return {
+        ...entry,
+        lastReadAt: entry.lastReadAt ?? stat?.lastRead ?? null,
+        readCount: readingSummary(Number(stat?.read) || 0, entry.chapterCount).read,
+      };
+    });
     return sortLibrary(merged, sort);
   }, [entries.data, counts.data, sort]);
 
