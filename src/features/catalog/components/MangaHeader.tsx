@@ -22,6 +22,7 @@ interface Props {
   onResume?: (chapter: Chapter) => void;
   isFollowed?: boolean;
   onToggleFollow?: () => void;
+  onDownloadMenu?: () => void;
 }
 
 export function MangaHeader({
@@ -32,6 +33,7 @@ export function MangaHeader({
   onResume,
   isFollowed = false,
   onToggleFollow,
+  onDownloadMenu,
 }: Props) {
   const palette = usePalette();
   const [expanded, setExpanded] = useState(false);
@@ -65,8 +67,11 @@ export function MangaHeader({
               { backgroundColor: palette.primary, opacity: pressed ? 0.8 : 1 },
             ]}
           >
+            <Text numberOfLines={1} style={[styles.resumeCaption, { color: palette.onPrimary }]}>
+              {resumeLabel ?? 'Commencer la lecture'}
+            </Text>
             <Text numberOfLines={1} style={[styles.resumeText, { color: palette.onPrimary }]}>
-              {resumeLabel ?? 'Commencer la lecture'} · {formatChapterLabel({ ...resumeChapter, title: null })}
+              {formatChapterLabel({ ...resumeChapter, title: null })}
             </Text>
           </Pressable>
         )}
@@ -89,6 +94,19 @@ export function MangaHeader({
             <Text style={[styles.followText, { color: palette.primary }]}>
               {isFollowed ? 'Suivi' : 'Suivre'}
             </Text>
+          </Pressable>
+        )}
+        {onDownloadMenu && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Télécharger des chapitres"
+            onPress={onDownloadMenu}
+            style={({ pressed }) => [
+              styles.iconButton,
+              { borderColor: palette.primary, opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <Ionicons name="arrow-down-circle-outline" size={22} color={palette.primary} />
           </Pressable>
         )}
       </View>
@@ -133,10 +151,12 @@ const styles = StyleSheet.create({
   resume: {
     flex: 1,
     borderRadius: radius.md,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     alignItems: 'center',
+    justifyContent: 'center',
   },
+  resumeCaption: { fontSize: 11, fontWeight: '500', opacity: 0.9 },
   follow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -147,7 +167,15 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   followText: { fontSize: 14, fontWeight: '700' },
-  resumeText: { fontSize: 15, fontWeight: '700' },
+  iconButton: {
+    width: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1.5,
+    minHeight: 44,
+  },
+  resumeText: { fontSize: 15, fontWeight: '700', lineHeight: 20 },
   description: { fontSize: 14, lineHeight: 20 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   section: { fontSize: 17, fontWeight: '700', marginTop: spacing.sm },
