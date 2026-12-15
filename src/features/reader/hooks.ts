@@ -12,21 +12,27 @@ export const readerKeys = {
   pages: (id: string, quality: ImageQuality) => ['reader', 'pages', id, quality] as const,
 };
 
-export function useChapter(chapterId: string) {
+export function useChapter(chapterId: string, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: readerKeys.chapter(chapterId),
     queryFn: ({ signal }) => mangadex.getChapter(chapterId, signal),
     staleTime: 60 * 60 * 1000,
+    enabled: options.enabled ?? true,
   });
 }
 
 /** MangaDex@Home URLs are short-lived: keep them for 10 minutes at most. */
-export function useChapterPages(chapterId: string, quality: ImageQuality) {
+export function useChapterPages(
+  chapterId: string,
+  quality: ImageQuality,
+  options: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: readerKeys.pages(chapterId, quality),
     queryFn: ({ signal }) => mangadex.getChapterPages(chapterId, quality, signal),
     staleTime: 10 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
+    enabled: options.enabled ?? true,
   });
 }
 

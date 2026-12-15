@@ -72,7 +72,7 @@ export function Reader({ chapterId }: { chapterId: string }) {
       {content}
       {menuVisible && (
         <ReaderOverlay
-          mangaTitle={manga.data?.title}
+          mangaTitle={manga.data?.title ?? session.mangaTitle}
           chapter={session.chapter}
           page={session.page}
           pageCount={session.urls?.length ?? 0}

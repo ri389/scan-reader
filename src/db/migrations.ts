@@ -41,6 +41,20 @@ export const MIGRATIONS: readonly string[] = [
   );
   CREATE INDEX downloads_manga_idx ON downloads (manga_id);
   `,
+  // 2: what the offline reader and the downloads screen need without network.
+  `
+  ALTER TABLE downloads ADD COLUMN manga_title TEXT NOT NULL DEFAULT '';
+  ALTER TABLE downloads ADD COLUMN cover_url TEXT;
+  ALTER TABLE downloads ADD COLUMN chapter_number TEXT;
+  ALTER TABLE downloads ADD COLUMN chapter_volume TEXT;
+  ALTER TABLE downloads ADD COLUMN chapter_title TEXT;
+  ALTER TABLE downloads ADD COLUMN language TEXT NOT NULL DEFAULT 'en';
+  ALTER TABLE downloads ADD COLUMN groups TEXT NOT NULL DEFAULT '[]';
+  ALTER TABLE downloads ADD COLUMN readable_at TEXT NOT NULL DEFAULT '';
+  ALTER TABLE downloads ADD COLUMN quality TEXT NOT NULL DEFAULT 'data';
+  ALTER TABLE downloads ADD COLUMN files TEXT NOT NULL DEFAULT '[]';
+  ALTER TABLE downloads ADD COLUMN bytes INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export interface MigrationTarget {

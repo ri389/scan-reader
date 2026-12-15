@@ -4,6 +4,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 
 import type { Chapter } from '@/api/mangadex';
+import type { DownloadRow } from '@/db/schema';
+import { DownloadButton } from '@/features/downloads/components/DownloadButton';
 import { chapterProgressLabel, type ProgressLike } from '@/features/library/logic';
 import { radius, spacing, usePalette } from '@/theme';
 
@@ -15,11 +17,21 @@ interface Props {
   onPress?: (chapter: Chapter) => void;
   onLongPress?: (chapter: Chapter) => void;
   progress?: ProgressLike;
+  download?: DownloadRow;
+  /** Shows the download button when provided. */
+  onDownloadPress?: (chapter: Chapter) => void;
 }
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export const ChapterRow = memo(function ChapterRow({ chapter, onPress, onLongPress, progress }: Props) {
+export const ChapterRow = memo(function ChapterRow({
+  chapter,
+  onPress,
+  onLongPress,
+  progress,
+  download,
+  onDownloadPress,
+}: Props) {
   const palette = usePalette();
   const label = formatChapterLabel(chapter);
   const groups = formatGroups(chapter);
@@ -58,6 +70,9 @@ export const ChapterRow = memo(function ChapterRow({ chapter, onPress, onLongPre
           {dateFormat.format(new Date(chapter.readableAt))}
         </Text>
       </View>
+      {onDownloadPress && !chapter.externalUrl ? (
+        <DownloadButton download={download} onPress={() => onDownloadPress(chapter)} />
+      ) : null}
     </Pressable>
   );
 });

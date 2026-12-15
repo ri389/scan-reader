@@ -10,6 +10,14 @@ import { ChapterRow } from '@/features/catalog/components/ChapterRow';
 import { MangaHeader } from '@/features/catalog/components/MangaHeader';
 import { formatChapterLabel, formatGroups } from '@/features/catalog/chapters';
 import { useChapterList, useManga } from '@/features/catalog/hooks';
+import {
+  deleteDownloads,
+  downloadChapters,
+  pauseDownloads,
+  resumeDownloads,
+} from '@/features/downloads/actions';
+import { useMangaDownloads } from '@/features/downloads/hooks';
+import { type BatchKind, selectBatch } from '@/features/downloads/logic';
 import { useIsFollowed, useMangaProgress } from '@/features/library/hooks';
 import { chaptersBefore } from '@/features/library/logic';
 import {
@@ -19,6 +27,7 @@ import {
   unfollowManga,
 } from '@/features/library/repository';
 import { pickResumeChapter } from '@/features/reader/resume';
+import { useSettings } from '@/features/settings/store';
 import { spacing } from '@/theme';
 
 export default function MangaScreen() {
@@ -27,6 +36,8 @@ export default function MangaScreen() {
   const feed = useChapterList(id);
   const progress = useMangaProgress(id);
   const isFollowed = useIsFollowed(id);
+  const downloads = useMangaDownloads(id);
+  const quality = useSettings((s) => s.imageQuality);
   const chapters = feed.chapters;
   const resume = useMemo(() => pickResumeChapter(chapters, progress), [chapters, progress]);
 
@@ -37,6 +48,60 @@ export default function MangaScreen() {
   useEffect(() => {
     if (isFollowed && mangaData && feed.isSuccess) markSeriesSeen(mangaData, cover, chapters);
   }, [isFollowed, mangaData, cover, chapters, feed.isSuccess]);
+
+  const series = useMemo(
+    () => (mangaData ? { mangaId: mangaData.id, title: mangaData.title, coverUrl: cover } : null),
+    [mangaData, cover],
+  );
+
+  const confirmDelete = useCallback((chapter: Chapter) => {
+    confirmAction({
+      title: 'Supprimer le téléchargement ?',
+      message: `${formatChapterLabel(chapter)} ne sera plus disponible hors ligne.`,
+      confirmLabel: 'Supprimer',
+      onConfirm: () => deleteDownloads([chapter.id]),
+    });
+  }, []);
+
+  const onDownloadPress = useCallback(
+    (chapter: Chapter) => {
+      const download = downloads[chapter.id];
+      if (!download) {
+        if (series) downloadChapters(series, [chapter], quality);
+      } else if (download.status === 'done') confirmDelete(chapter);
+      else if (download.status === 'paused' || download.status === 'error') resumeDownloads([chapter.id]);
+      else pauseDownloads([chapter.id]);
+    },
+    [downloads, series, quality, confirmDelete],
+  );
+
+  const openDownloadMenu = useCallback(() => {
+    if (!series) return;
+    const known = new Set(Object.keys(downloads));
+    const plural = (count: number) => `${count} chapitre${count > 1 ? 's' : ''}`;
+    const options = [
+      { kind: 'next', label: 'Les 5 prochains', icon: 'play-forward-outline' },
+      { kind: 'unread', label: 'Tous les non lus', icon: 'eye-off-outline' },
+      { kind: 'all', label: 'Tous les chapitres', icon: 'albums-outline' },
+    ] as const satisfies readonly { kind: BatchKind; label: string; icon: string }[];
+    const actions = options
+      .map((option) => ({ option, selected: selectBatch(option.kind, chapters, progress, known) }))
+      .filter(({ selected }) => selected.length > 0)
+      .map(({ option, selected }) => ({
+        label: option.label,
+        description: plural(selected.length),
+        icon: option.icon,
+        onPress: () => downloadChapters(series, selected, quality),
+      }));
+    showActionSheet({
+      title: 'Télécharger pour lire hors ligne',
+      subtitle:
+        actions.length > 0
+          ? 'Les chapitres sont téléchargés un par un, en arrière-plan.'
+          : 'Tous les chapitres disponibles sont déjà téléchargés ou en attente.',
+      actions,
+    });
+  }, [series, downloads, chapters, progress, quality]);
 
   const openChapter = useCallback((chapter: Chapter) => {
     router.push({ pathname: '/reader/[chapterId]', params: { chapterId: chapter.id } });
@@ -80,11 +145,25 @@ export default function MangaScreen() {
                 },
               ]
             : []),
+          downloads[chapter.id]?.status === 'done'
+            ? {
+                label: 'Supprimer le téléchargement',
+                icon: 'trash-outline' as const,
+                destructive: true,
+                onPress: () => deleteDownloads([chapter.id]),
+              }
+            : {
+                label: downloads[chapter.id] ? 'Mettre en pause / reprendre' : 'Télécharger',
+                icon: 'arrow-down-circle-outline' as const,
+                onPress: () => onDownloadPress(chapter),
+              },
         ],
       });
     },
-    [chapters, progress],
+    [chapters, progress, downloads, onDownloadPress],
   );
+
+  const extraData = useMemo(() => ({ progress, downloads }), [progress, downloads]);
 
   if (manga.isPending) return <LoadingView />;
   if (manga.isError) return <ErrorView error={manga.error} onRetry={manga.refetch} />;
@@ -94,14 +173,16 @@ export default function MangaScreen() {
       <Stack.Screen options={{ title: manga.data.title }} />
       <FlashList
         data={chapters}
-        extraData={progress}
+        extraData={extraData}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <ChapterRow
             chapter={item}
             progress={progress[item.id]}
+            download={downloads[item.id]}
             onPress={openChapter}
             onLongPress={chapterActions}
+            onDownloadPress={onDownloadPress}
           />
         )}
         ListHeaderComponent={
@@ -113,6 +194,7 @@ export default function MangaScreen() {
             onResume={openChapter}
             isFollowed={isFollowed}
             onToggleFollow={toggleFollow}
+            onDownloadMenu={openDownloadMenu}
           />
         }
         ListEmptyComponent={

@@ -44,6 +44,19 @@ export const downloads = sqliteTable(
     error: text('error'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
+    mangaTitle: text('manga_title').notNull().default(''),
+    coverUrl: text('cover_url'),
+    chapterNumber: text('chapter_number'),
+    chapterVolume: text('chapter_volume'),
+    chapterTitle: text('chapter_title'),
+    language: text('language').notNull().default('en'),
+    /** JSON array of { id, name } scanlation groups. */
+    groups: text('groups', { mode: 'json' }).$type<{ id: string; name: string }[]>().notNull().default([]),
+    readableAt: text('readable_at').notNull().default(''),
+    quality: text('quality', { enum: ['data', 'data-saver'] }).notNull().default('data'),
+    /** JSON array of the page file names, in reading order. */
+    files: text('files', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    bytes: integer('bytes').notNull().default(0),
   },
   (table) => [index('downloads_manga_idx').on(table.mangaId)],
 );
@@ -51,3 +64,4 @@ export const downloads = sqliteTable(
 export type LibraryEntry = typeof library.$inferSelect;
 export type ChapterProgress = typeof chapterProgress.$inferSelect;
 export type DownloadRow = typeof downloads.$inferSelect;
+export type DownloadStatus = DownloadRow['status'];
