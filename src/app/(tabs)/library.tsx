@@ -1,8 +1,9 @@
 import { FlashList } from '@shopify/flash-list';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { Alert, RefreshControl, StyleSheet, View } from 'react-native';
+import { RefreshControl, StyleSheet, View } from 'react-native';
 
+import { confirmAction } from '@/components/ActionSheet';
 import { Chip } from '@/components/Chip';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StateViews';
 import { LibraryRow } from '@/features/library/components/LibraryRow';
@@ -33,10 +34,13 @@ export default function LibraryScreen() {
   }, []);
 
   const remove = useCallback((entry: LibraryRowData) => {
-    Alert.alert('Ne plus suivre ?', `« ${entry.title} » sera retiré de la bibliothèque.`, [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Retirer', style: 'destructive', onPress: () => unfollowManga(entry.mangaId) },
-    ]);
+    confirmAction({
+      title: 'Ne plus suivre cette série ?',
+      message: `« ${entry.title} » sera retiré de la bibliothèque. Ta progression de lecture est conservée.`,
+      confirmLabel: 'Retirer de la bibliothèque',
+      icon: 'bookmark-outline',
+      onConfirm: () => unfollowManga(entry.mangaId),
+    });
   }, []);
 
   if (error) return <ErrorView error={error} />;

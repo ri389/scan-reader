@@ -1,13 +1,14 @@
 import { FlashList } from '@shopify/flash-list';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { type Chapter, coverUrl } from '@/api/mangadex';
+import { confirmAction, showActionSheet } from '@/components/ActionSheet';
 import { EmptyView, ErrorView, LoadingView } from '@/components/StateViews';
 import { ChapterRow } from '@/features/catalog/components/ChapterRow';
 import { MangaHeader } from '@/features/catalog/components/MangaHeader';
-import { formatChapterLabel } from '@/features/catalog/chapters';
+import { formatChapterLabel, formatGroups } from '@/features/catalog/chapters';
 import { useChapterList, useManga } from '@/features/catalog/hooks';
 import { useIsFollowed, useMangaProgress } from '@/features/library/hooks';
 import { chaptersBefore } from '@/features/library/logic';
@@ -47,31 +48,40 @@ export default function MangaScreen() {
       followManga(mangaData, cover, chapters);
       return;
     }
-    Alert.alert('Ne plus suivre ?', `« ${mangaData.title} » sera retiré de la bibliothèque.`, [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Retirer', style: 'destructive', onPress: () => unfollowManga(mangaData.id) },
-    ]);
+    confirmAction({
+      title: 'Ne plus suivre cette série ?',
+      message: `« ${mangaData.title} » sera retiré de la bibliothèque. Ta progression de lecture est conservée.`,
+      confirmLabel: 'Retirer de la bibliothèque',
+      icon: 'bookmark-outline',
+      onConfirm: () => unfollowManga(mangaData.id),
+    });
   }, [mangaData, isFollowed, cover, chapters]);
 
   const chapterActions = useCallback(
     (chapter: Chapter) => {
       const read = progress[chapter.id]?.completed ?? false;
       const previous = chaptersBefore(chapters, chapter);
-      Alert.alert(formatChapterLabel(chapter), undefined, [
-        { text: 'Annuler', style: 'cancel' },
-        ...(previous.length > 0
-          ? [
-              {
-                text: 'Marquer les précédents comme lus',
-                onPress: () => setChaptersRead(previous, true),
-              },
-            ]
-          : []),
-        {
-          text: read ? 'Marquer comme non lu' : 'Marquer comme lu',
-          onPress: () => setChaptersRead([chapter], !read),
-        },
-      ]);
+      showActionSheet({
+        title: formatChapterLabel(chapter),
+        subtitle: `${formatGroups(chapter)} · Source : MangaDex`,
+        actions: [
+          {
+            label: read ? 'Marquer comme non lu' : 'Marquer comme lu',
+            icon: read ? 'eye-off-outline' : 'checkmark-circle-outline',
+            onPress: () => setChaptersRead([chapter], !read),
+          },
+          ...(previous.length > 0
+            ? [
+                {
+                  label: 'Marquer les précédents comme lus',
+                  description: `${previous.length} chapitre${previous.length > 1 ? 's' : ''} avant celui-ci`,
+                  icon: 'checkmark-done-outline' as const,
+                  onPress: () => setChaptersRead(previous, true),
+                },
+              ]
+            : []),
+        ],
+      });
     },
     [chapters, progress],
   );

@@ -6,6 +6,7 @@ import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { ActionSheetHost } from '@/components/ActionSheet';
 import { migrateLegacyPositions } from '@/features/library/legacy';
 import { UpdateBanner } from '@/features/updates/components/UpdateBanner';
 import { queryClient } from '@/lib/queryClient';
@@ -69,6 +70,7 @@ export default function RootLayout() {
             />
           </Stack>
           <UpdateBanner />
+          <ActionSheetHost />
         </ThemeProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
