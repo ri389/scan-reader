@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 
 import { MangaCard } from '@/components/MangaCard';
-import { ErrorView, LoadingView } from '@/components/StateViews';
+import { CarouselSkeleton } from '@/components/Skeleton';
+import { ErrorView } from '@/components/StateViews';
 import { spacing, usePalette } from '@/theme';
 
 import { useHomeSection, type HomeSection } from '../hooks';
@@ -22,9 +23,9 @@ export function HomeCarousel({ section, title }: { section: HomeSection; title: 
       </Text>
       <View style={styles.body}>
         {isPending ? (
-          <LoadingView />
+          <CarouselSkeleton width={CARD_WIDTH} />
         ) : isError ? (
-          <ErrorView error={error} onRetry={refetch} />
+          <ErrorView compact error={error} onRetry={refetch} />
         ) : (
           <FlashList
             horizontal

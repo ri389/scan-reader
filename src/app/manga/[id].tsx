@@ -188,13 +188,13 @@ export default function MangaScreen() {
         ListHeaderComponent={
           <MangaHeader
             manga={manga.data}
-            chapterCount={chapters.length}
+            chapterCount={feed.isSuccess ? chapters.length : null}
             resumeChapter={resume?.chapter}
             resumeLabel={resume?.label}
             onResume={openChapter}
             isFollowed={isFollowed}
             onToggleFollow={toggleFollow}
-            onDownloadMenu={openDownloadMenu}
+            onDownloadMenu={chapters.length > 0 ? openDownloadMenu : undefined}
           />
         }
         ListEmptyComponent={
@@ -203,7 +203,11 @@ export default function MangaScreen() {
           ) : feed.isError ? (
             <ErrorView error={feed.error} onRetry={feed.refetch} />
           ) : (
-            <EmptyView message="Aucun chapitre disponible en français ou en anglais." />
+            <EmptyView
+              icon="book-outline"
+              title="Pas de chapitre en français ni en anglais"
+              message="MangaDex ne propose pas encore de traduction lisible pour cette série dans ces langues. Les séries publiées officiellement n'y ont souvent aucun chapitre."
+            />
           )
         }
         contentContainerStyle={styles.list}

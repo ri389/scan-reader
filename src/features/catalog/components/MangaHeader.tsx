@@ -15,7 +15,8 @@ import { languageLabel, STATUS_LABELS } from '../labels';
 
 interface Props {
   manga: Manga;
-  chapterCount: number;
+  /** Null while the chapter list loads. */
+  chapterCount: number | null;
   /** Chapter the main button opens (first chapter, or the one in progress). */
   resumeChapter?: Chapter;
   resumeLabel?: string;
@@ -38,7 +39,6 @@ export function MangaHeader({
   const palette = usePalette();
   const [expanded, setExpanded] = useState(false);
   const people = [...new Set([...manga.authors, ...manga.artists])].join(', ');
-  const appLanguages = manga.availableLanguages.filter((l) => l === 'fr' || l === 'en');
 
   return (
     <View style={styles.container}>
@@ -133,8 +133,11 @@ export function MangaHeader({
       </Text>
 
       <Text style={[styles.section, { color: palette.text }]}>
-        {chapterCount} chapitre{chapterCount > 1 ? 's' : ''}
-        {appLanguages.length === 0 ? ' (aucun en français ni en anglais)' : ''}
+        {chapterCount === null
+          ? 'Chapitres'
+          : chapterCount === 0
+            ? 'Aucun chapitre'
+            : `${chapterCount} chapitre${chapterCount > 1 ? 's' : ''}`}
       </Text>
     </View>
   );

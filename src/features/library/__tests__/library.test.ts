@@ -4,6 +4,7 @@ import {
   chapterProgressLabel,
   formatLastRead,
   chaptersBefore,
+  continueReading,
   countNewChapters,
   latestChapterTime,
   type LibraryItem,
@@ -133,5 +134,31 @@ describe('formatLastRead', () => {
     expect(formatLastRead(at(12), now)).toBe('Lu il y a 3 jours');
     expect(formatLastRead(at(1), now)).toBe('Lu il y a 2 semaines');
     expect(formatLastRead(new Date(2026, 5, 1).getTime(), now)).toBe('Lu il y a 6 mois');
+  });
+});
+
+describe('continueReading', () => {
+  const item = (id: string, lastReadAt: number | null, readCount: number, chapterCount: number, newChapterCount = 0) => ({
+    id,
+    lastReadAt,
+    readCount,
+    chapterCount,
+    newChapterCount,
+  });
+
+  it('keeps started series that are not finished, most recent first', () => {
+    const result = continueReading([
+      item('old', 100, 2, 10),
+      item('never', null, 0, 10),
+      item('recent', 300, 1, 10),
+      item('done', 200, 10, 10),
+      item('done-new', 150, 10, 10, 2),
+    ]);
+    expect(result.map((entry) => entry.id)).toEqual(['recent', 'done-new', 'old']);
+  });
+
+  it('respects the limit', () => {
+    const many = Array.from({ length: 15 }, (_, index) => item(String(index), index + 1, 0, 5));
+    expect(continueReading(many, 4)).toHaveLength(4);
   });
 });

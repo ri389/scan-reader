@@ -5,7 +5,8 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '@/components/Text';
 
 import { MangaCard } from '@/components/MangaCard';
-import { EmptyView, ErrorView, LoadingView } from '@/components/StateViews';
+import { GridSkeleton } from '@/components/Skeleton';
+import { EmptyView, ErrorView } from '@/components/StateViews';
 import { SearchFilters, type SearchFilterValues } from '@/features/catalog/components/SearchFilters';
 import { useMangaSearch } from '@/features/catalog/hooks';
 import { DEFAULT_FILTERS, toSearchParams } from '@/features/catalog/search';
@@ -23,7 +24,7 @@ export default function SearchScreen() {
   const search = useMangaSearch(params);
 
   let content: React.ReactNode;
-  if (search.isPending) content = <LoadingView />;
+  if (search.isPending) content = <GridSkeleton columns={COLUMNS} />;
   else if (search.isError) content = <ErrorView error={search.error} onRetry={search.refetch} />;
   else
     content = (
@@ -32,7 +33,7 @@ export default function SearchScreen() {
         numColumns={COLUMNS}
         keyExtractor={(item) => item.id}
         keyboardDismissMode="on-drag"
-        ListEmptyComponent={<EmptyView message="Aucun résultat avec ces critères." />}
+        ListEmptyComponent={<EmptyView icon="search-outline" title="Aucun résultat" message="Essayez un autre titre, ou retirez des filtres." />}
         renderItem={({ item }) => (
           <View style={styles.cell}>
             <MangaCard manga={item} />

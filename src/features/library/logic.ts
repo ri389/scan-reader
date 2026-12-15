@@ -123,3 +123,25 @@ export function chapterProgressLabel(progress: ProgressLike | undefined): string
   if (progress.pageCount <= 0) return null;
   return `Page ${progress.page + 1}/${progress.pageCount}`;
 }
+
+export interface ContinueItem {
+  lastReadAt: number | null;
+  readCount: number;
+  chapterCount: number;
+  newChapterCount: number;
+}
+
+/**
+ * Series to show in the home "continue reading" row: started ones that still
+ * have something to read, most recently read first.
+ */
+export function continueReading<T extends ContinueItem>(items: readonly T[], limit = 10): T[] {
+  return items
+    .filter(
+      (item) =>
+        item.lastReadAt !== null &&
+        (item.newChapterCount > 0 || item.chapterCount === 0 || item.readCount < item.chapterCount),
+    )
+    .sort((a, b) => (b.lastReadAt ?? 0) - (a.lastReadAt ?? 0))
+    .slice(0, limit);
+}

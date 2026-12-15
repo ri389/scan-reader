@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { SourceNotice } from '@/components/SourceNotice';
 import { HomeCarousel } from '@/features/catalog/components/HomeCarousel';
 import { catalogKeys } from '@/features/catalog/hooks';
+import { ContinueReading } from '@/features/library/components/ContinueReading';
 import { spacing } from '@/theme';
 
 export default function HomeScreen() {
@@ -22,6 +23,7 @@ export default function HomeScreen() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
     >
+      <ContinueReading />
       <HomeCarousel section="latest" title="Dernières mises à jour" />
       <HomeCarousel section="popular" title="Populaires" />
       <SourceNotice style={styles.source} />

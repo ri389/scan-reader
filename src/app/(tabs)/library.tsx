@@ -75,7 +75,11 @@ export default function LibraryScreen() {
           />
         }
         ListEmptyComponent={
-          <EmptyView message="Aucune série suivie pour l’instant. Ouvrez une série et touchez « Suivre » pour la retrouver ici." />
+          <EmptyView
+            icon="bookmarks-outline"
+            title="Bibliothèque vide"
+            message="Ouvrez une série et touchez « Suivre » pour la retrouver ici, avec votre progression et les nouveaux chapitres."
+          />
         }
       />
     </View>
